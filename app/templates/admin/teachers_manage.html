@@ -1,0 +1,153 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Kelola Pengajar{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+    <h1 class="text-3xl font-bold text-gray-800"><i class="fas fa-chalkboard-teacher mr-3"></i>Kelola Pengajar</h1>
+    <div class="flex flex-wrap gap-2">
+        <!-- Export -->
+        <form action="{{ url_for('admin.teachers_export') }}" method="POST" class="inline-flex">
+            <select name="format" onchange="if(this.value) this.form.submit(); this.value='';"
+                class="bg-green-50 text-green-700 border border-green-200 rounded-lg px-3 py-2 focus:outline-none hover:bg-green-100 cursor-pointer text-sm font-semibold transition h-full">
+                <option value="" disabled selected>📥 Export Data</option>
+                <option value="excel">Excel (.xlsx)</option>
+                <option value="csv">CSV (.csv)</option>
+                <option value="json">JSON</option>
+            </select>
+        </form>
+
+        <!-- Import -->
+        <button onclick="showImportModal()"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition text-sm flex items-center h-full">
+            <i class="fas fa-file-upload mr-2"></i>Import
+        </button>
+
+        <!-- Add -->
+        <button onclick="showAddModal()"
+            class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-semibold transition text-sm flex items-center h-full">
+            <i class="fas fa-plus mr-2"></i>Tambah
+        </button>
+    </div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for teacher in teachers %}
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        {% if teacher.photo_url %}<img src="{{ url_for('static', filename='images/uploads/' + teacher.photo_url) }}"
+            class="w-32 h-32 rounded-full mx-auto mb-4 object-cover">{% else %}<div
+            class="w-32 h-32 rounded-full mx-auto mb-4 bg-purple-200 flex items-center justify-center"><i
+                class="fas fa-user text-4xl text-purple-600"></i></div>{% endif %}
+        <h3 class="font-bold text-lg text-center">{{ teacher.name }}</h3>
+        <p class="text-center text-purple-600">{{ teacher.role }}</p>
+        <p class="text-center text-sm text-gray-600">{{ teacher.competency }}</p>
+        <div class="mt-4 flex justify-center items-center gap-3">
+            <button onclick="toggleStatus('{{ url_for('admin.teachers_toggle', id=teacher.id) }}', this)"
+                class="relative inline-flex items-center h-6 rounded-full w-11 transition-colors focus:outline-none {% if teacher.is_published %}bg-green-500{% else %}bg-gray-200{% endif %}"
+                title="Toggle Publish Status">
+                <span
+                    class="inline-block w-4 h-4 transform bg-white rounded-full transition-transform {% if teacher.is_published %}translate-x-6{% else %}translate-x-1{% endif %}"></span>
+            </button>
+            <div class="h-6 w-px bg-gray-300"></div>
+            <form method="POST" action="{{ url_for('admin.teachers_delete', id=teacher.id) }}"
+                onsubmit="return confirm('Yakin?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="text-red-600 hover:text-red-800"><i class="fas fa-trash"></i>
+                    Hapus</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-span-full text-center py-12 bg-white rounded-xl">
+        <p class="text-gray-500">Belum ada data pengajar</p>
+    </div>
+    {% endfor %}
+</div>
+<div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4">
+        <h2 class="text-2xl font-bold mb-6">Tambah Pengajar</h2>
+        <form method="POST" action="{{ url_for('admin.teachers_add') }}" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            <div class="mb-4">
+                {{ form.name.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.name(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="mb-4">
+                {{ form.role.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.role(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="mb-4">
+                {{ form.competency.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.competency(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="mb-4">
+                {{ form.bio.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.bio(class="w-full px-4 py-2 border rounded-lg", rows="3") }}
+            </div>
+            <div class="mb-4">
+                {{ form.email.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.email(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="mb-4">
+                {{ form.phone.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.phone(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="mb-4">
+                {{ form.photo.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.photo(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="flex justify-end gap-4">
+                <button type="button" onclick="hideAddModal()" class="bg-gray-300 px-6 py-2 rounded-lg">Batal</button>
+                {{ form.submit(class="bg-purple-600 text-white px-6 py-2 rounded-lg") }}
+            </div>
+        </form>
+    </div>
+</div>
+<div id="importModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 relative">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Import Data Pengajar</h2>
+            <button onclick="hideImportModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('admin.teachers_import') }}" method="POST" enctype="multipart/form-data">
+            <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-2">Upload File</label>
+                <div
+                    class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:bg-gray-50 transition cursor-pointer relative">
+                    <input type="file" name="file" accept=".xlsx, .xls, .csv" required
+                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    <i class="fas fa-cloud-upload-alt text-3xl text-blue-500 mb-2"></i>
+                    <p class="text-sm text-gray-600">Klik atau geser file Excel/CSV ke sini</p>
+                    <p class="text-xs text-gray-400 mt-1">Format: Excel (.xlsx) atau CSV</p>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 p-4 rounded-lg mb-6 text-sm text-blue-800">
+                <p class="font-bold mb-1"><i class="fas fa-info-circle mr-1"></i> Format Kolom:</p>
+                <code class="bg-blue-100 px-1 py-0.5 rounded">name</code>,
+                <code class="bg-blue-100 px-1 py-0.5 rounded">competency</code>,
+                <code class="bg-blue-100 px-1 py-0.5 rounded">role</code>,
+                <code class="bg-blue-100 px-1 py-0.5 rounded">bio</code>,
+                <code class="bg-blue-100 px-1 py-0.5 rounded">email</code>,
+                <code class="bg-blue-100 px-1 py-0.5 rounded">phone</code>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="hideImportModal()"
+                    class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-medium transition">Batal</button>
+                <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition shadow-lg">
+                    <i class="fas fa-search mr-2"></i>Preview & Validasi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
+    function hideAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+    function showImportModal() { document.getElementById('importModal').classList.remove('hidden'); }
+    function hideImportModal() { document.getElementById('importModal').classList.add('hidden'); }
+</script>
+{% endblock %}

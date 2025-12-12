@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Terima Kasih - Portal Sekolah{% endblock %}
+
+{% block content %}
+<section class="min-h-screen flex items-center justify-center pt-16 px-4">
+    <div class="container mx-auto max-w-2xl text-center">
+        <div class="bg-white rounded-3xl shadow-2xl p-12" data-aos="zoom-in">
+            <div class="text-7xl text-purple-600 mb-6">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold gradient-text mb-6">
+                Terima Kasih!
+            </h1>
+            <p class="text-xl text-gray-700 mb-8">
+                Terima kasih telah mengunjungi portal informasi kami. Kami berharap informasi yang disajikan bermanfaat
+                untuk Anda.
+            </p>
+            <a href="{{ url_for('main.index') }}"
+                class="btn-primary text-white px-8 py-4 rounded-full font-semibold text-lg inline-block">
+                <i class="fas fa-home mr-2"></i>
+                Kembali ke Beranda
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

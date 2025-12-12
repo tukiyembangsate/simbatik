@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Struktur Organisasi - Portal Sekolah{% endblock %}
+
+{% block navbar %}
+{% with navbar_fixed_dark=True %}
+{% include 'components/navbar.html' %}
+{% endwith %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Organizational Chart CSS */
+    .tree {
+        width: 100%;
+        height: auto;
+        text-align: center;
+    }
+
+    .tree ul {
+        padding-top: 20px;
+        position: relative;
+        transition: .5s;
+    }
+
+    .tree li {
+        display: inline-table;
+        text-align: center;
+        list-style-type: none;
+        position: relative;
+        padding: 20px 5px 0 5px;
+        transition: .5s;
+    }
+
+    .tree li::before,
+    .tree li::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 50%;
+        border-top: 2px solid #ccc;
+        width: 50%;
+        height: 20px;
+    }
+
+    .tree li::after {
+        right: auto;
+        left: 50%;
+        border-left: 2px solid #ccc;
+    }
+
+    .tree li:only-child::after,
+    .tree li:only-child::before {
+        display: none;
+    }
+
+    .tree li:only-child {
+        padding-top: 0;
+    }
+
+    .tree li:first-child::before,
+    .tree li:last-child::after {
+        border: 0 none;
+    }
+
+    .tree li:last-child::before {
+        border-right: 2px solid #ccc;
+        border-radius: 0 5px 0 0;
+    }
+
+    .tree li:first-child::after {
+        border-radius: 5px 0 0 0;
+    }
+
+    .tree ul ul::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 50%;
+        border-left: 2px solid #ccc;
+        width: 0;
+        height: 20px;
+    }
+
+    .tree-member {
+        border: 1px solid #ddd;
+        padding: 10px;
+        display: inline-block;
+        border-radius: 10px;
+        text-decoration-line: none;
+        transition: .3s;
+        background: #fff;
+        min-width: 150px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+        position: relative;
+    }
+
+    .tree-member:hover {
+        background: #f8fafc;
+        border-color: #9333ea;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .member-img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 50%;
+        margin: 0 auto 10px;
+        border: 3px solid #f3f4f6;
+    }
+
+    .tree-member:hover .member-img {
+        border-color: #9333ea;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="pt-32 pb-16 bg-gradient-to-b from-gray-50 to-white min-h-screen">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16" data-aos="fade-down">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">Struktur Organisasi</h1>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Mengenal lebih dekat jajaran pimpinan dan pengurus yang berdedikasi memajukan pendidikan di sekolah
+                kami.
+            </p>
+        </div>
+
+        <div class="overflow-x-auto pb-12">
+            <div class="tree" data-aos="fade-up">
+                {% macro render_tree(members) %}
+                <ul>
+                    {% for member in members %}
+                    <li>
+                        <div class="tree-member group">
+                            {% if member.photo_url %}
+                            <img src="{{ url_for('static', filename='images/uploads/' + member.photo_url) }}"
+                                alt="{{ member.name }}" class="member-img transition-colors duration-300">
+                            {% else %}
+                            <div class="member-img bg-gray-200 flex items-center justify-center text-gray-400 text-3xl">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            {% endif %}
+
+                            <h3 class="font-bold text-gray-800 text-lg group-hover:text-purple-600 transition">{{
+                                member.name }}</h3>
+                            <p class="text-sm text-gray-500 font-medium">{{ member.position }}</p>
+                        </div>
+
+                        {% if member.children.filter_by(is_published=True).count() > 0 %}
+                        {{ render_tree(member.children.filter_by(is_published=True)) }}
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endmacro %}
+
+                {% if root_members %}
+                {{ render_tree(root_members) }}
+                {% else %}
+                <div class="text-center text-gray-500 py-12">
+                    <i class="fas fa-sitemap text-6xl mb-4 text-gray-300"></i>
+                    <p>Belum ada data struktur organisasi.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

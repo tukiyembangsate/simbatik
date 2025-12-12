@@ -1,0 +1,144 @@
+<nav id="mainNavbar" data-fixed-dark="{{ 'true' if navbar_fixed_dark else 'false' }}"
+    class="fixed w-full z-50 transition-all duration-300 {% if navbar_fixed_dark %}bg-white shadow-md{% else %}glass{% endif %}">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-center h-16">
+            <!-- Logo -->
+            <a href="{{ url_for('main.index') }}"
+                class="font-bold text-xl flex items-center nav-brand {% if navbar_fixed_dark %}text-gray-800{% else %}text-white{% endif %} transition-colors">
+                <i class="fas fa-school mr-2"></i>
+                <span>SIMBATIK</span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="{{ url_for('main.index') }}"
+                    class="nav-link {% if navbar_fixed_dark %}text-gray-800{% else %}text-white{% endif %} hover:text-gray-200 transition font-medium">Beranda</a>
+                <a href="{{ url_for('main.program') }}"
+                    class="nav-link {% if navbar_fixed_dark %}text-gray-800{% else %}text-white{% endif %} hover:text-gray-200 transition font-medium">Program</a>
+                <a href="{{ url_for('main.organization') }}"
+                    class="nav-link {% if navbar_fixed_dark %}text-gray-800{% else %}text-white{% endif %} hover:text-gray-200 transition font-medium">Struktur</a>
+                <a href="{{ url_for('main.anbk') }}"
+                    class="nav-link {% if navbar_fixed_dark %}text-gray-800{% else %}text-white{% endif %} hover:text-gray-200 transition font-medium">ANBK</a>
+                <a href="{{ url_for('main.facilities') }}"
+                    class="nav-link {% if navbar_fixed_dark %}text-gray-800{% else %}text-white{% endif %} hover:text-gray-200 transition font-medium">Fasilitas</a>
+                <a href="{{ url_for('main.visitor_dashboard') }}"
+                    class="nav-link {% if navbar_fixed_dark %}text-gray-800{% else %}text-white{% endif %} hover:text-gray-200 transition font-medium">Dashboard</a>
+
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('admin.dashboard') }}"
+                    class="nav-link {% if navbar_fixed_dark %}text-gray-800{% else %}text-white{% endif %} hover:text-gray-200 transition font-medium">
+                    <i class="fas fa-user-shield mr-1"></i> Admin
+                </a>
+                <a href="{{ url_for('auth.logout') }}"
+                    class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition shadow-sm hover:shadow-md">
+                    Logout
+                </a>
+                {% else %}
+                <a href="{{ url_for('auth.login') }}"
+                    class="{% if navbar_fixed_dark %}bg-purple-600 text-white{% else %}bg-white text-purple-600{% endif %} nav-btn px-4 py-2 rounded-lg hover:bg-opacity-90 transition font-semibold shadow-sm hover:shadow-md">
+                    Login
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn"
+                class="md:hidden nav-link {% if navbar_fixed_dark %}text-gray-800{% else %}text-white{% endif %}">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu"
+            class="hidden md:hidden pb-4 bg-white/95 backdrop-blur-md rounded-b-xl shadow-lg mt-2 mx-4 p-4 text-center">
+            <a href="{{ url_for('main.index') }}"
+                class="block text-gray-800 hover:text-purple-600 py-2 transition font-medium">Beranda</a>
+            <a href="{{ url_for('main.program') }}"
+                class="block text-gray-800 hover:text-purple-600 py-2 transition font-medium">Program</a>
+            <a href="{{ url_for('main.organization') }}"
+                class="block text-gray-800 hover:text-purple-600 py-2 transition font-medium">Struktur</a>
+            <a href="{{ url_for('main.anbk') }}"
+                class="block text-gray-800 hover:text-purple-600 py-2 transition font-medium">ANBK</a>
+            <a href="{{ url_for('main.facilities') }}"
+                class="block text-gray-800 hover:text-purple-600 py-2 transition font-medium">Fasilitas</a>
+            <a href="{{ url_for('main.visitor_dashboard') }}"
+                class="block text-gray-800 hover:text-purple-600 py-2 transition font-medium">Dashboard</a>
+
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="block text-gray-800 hover:text-purple-600 py-2 transition font-medium">
+                <i class="fas fa-user-shield mr-1"></i> Admin
+            </a>
+            <a href="{{ url_for('auth.logout') }}"
+                class="block bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition mt-2 text-center mx-auto w-full">
+                Logout
+            </a>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}"
+                class="block bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition mt-2 text-center font-semibold mx-auto w-full">
+                Login
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const nav = document.getElementById('mainNavbar');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const navBrand = document.querySelector('.nav-brand');
+        const navBtn = document.querySelector('.nav-btn');
+        const isFixedDark = nav.dataset.fixedDark === 'true';
+    });
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', function () {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    if (!isFixedDark) {
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                // Scrolled State (White BG, Dark Text)
+                nav.classList.add('bg-white', 'shadow-md');
+                nav.classList.remove('glass');
+
+                navBrand.classList.remove('text-white');
+                navBrand.classList.add('text-gray-800');
+
+                navLinks.forEach(link => {
+                    link.classList.remove('text-white');
+                    link.classList.add('text-gray-800');
+                    link.classList.add('hover:text-purple-600');
+                    link.classList.remove('hover:text-gray-200');
+                });
+
+                if (navBtn) {
+                    navBtn.classList.remove('bg-white', 'text-purple-600');
+                    navBtn.classList.add('bg-purple-600', 'text-white');
+                }
+
+            } else {
+                // Top State (Glass BG, White Text)
+                nav.classList.remove('bg-white', 'shadow-md');
+                nav.classList.add('glass');
+
+                navBrand.classList.add('text-white');
+                navBrand.classList.remove('text-gray-800');
+
+                navLinks.forEach(link => {
+                    link.classList.add('text-white');
+                    link.classList.remove('text-gray-800');
+                    link.classList.remove('hover:text-purple-600');
+                    link.classList.add('hover:text-gray-200');
+                });
+
+                if (navBtn) {
+                    navBtn.classList.add('bg-white', 'text-purple-600');
+                    navBtn.classList.remove('bg-purple-600', 'text-white');
+                }
+            }
+        });
+    }
+    });
+</script>

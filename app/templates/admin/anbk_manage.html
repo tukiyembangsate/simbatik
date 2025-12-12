@@ -1,0 +1,124 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Kelola ANBK{% endblock %}
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800"><i class="fas fa-chart-line mr-3"></i>Kelola ANBK</h1>
+    <button onclick="showAddModal()"
+        class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-semibold"><i
+            class="fas fa-plus mr-2"></i>Tambah Laporan ANBK</button>
+</div>
+<div class="grid grid-cols-1 gap-6">
+    {% for anbk in anbk_reports %}
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex justify-between items-start mb-4">
+            <div>
+                <h3 class="text-2xl font-bold text-purple-600">ANBK {{ anbk.year }}</h3>
+                {% if anbk.documentation %}
+                {% set doc_data = anbk.documentation|from_json %}
+                {% if doc_data and doc_data.files %}
+                <span class="inline-block bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold mt-2">
+                    <i class="fas fa-file mr-1"></i>{{ doc_data.files|length }} file(s)
+                </span>
+                {% endif %}
+                {% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('admin.anbk_delete', id=anbk.id) }}"
+                onsubmit="return confirm('Yakin?')"><button type="submit" class="text-red-600 hover:text-red-800"><i
+                        class="fas fa-trash"></i></button></form>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <h4 class="font-semibold mb-2">Hasil:</h4>
+                <p class="text-gray-700">{{ anbk.results or '-' }}</p>
+            </div>
+            <div>
+                <h4 class="font-semibold mb-2">Persiapan:</h4>
+                <p class="text-gray-700">{{ anbk.preparation_notes or '-' }}</p>
+            </div>
+            <div class="md:col-span-2">
+                <h4 class="font-semibold mb-2">Fasilitas:</h4>
+                <p class="text-gray-700">{{ anbk.facilities_used or '-' }}</p>
+            </div>
+            {% if anbk.documentation %}
+            {% set doc_data = anbk.documentation|from_json %}
+            {% if doc_data and doc_data.files %}
+            <div class="md:col-span-2">
+                <h4 class="font-semibold mb-3">
+                    <i class="fas fa-folder-open mr-2"></i>Dokumentasi:
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {% for file in doc_data.files %}
+                    <div class="flex items-center justify-between bg-gray-50 p-3 rounded-lg border border-gray-200">
+                        <div class="flex items-center flex-1 min-w-0">
+                            {% if file.type == 'pdf' %}
+                            <i class="fas fa-file-pdf text-red-600 text-xl mr-3"></i>
+                            {% elif file.type == 'image' %}
+                            <i class="fas fa-file-image text-blue-600 text-xl mr-3"></i>
+                            {% else %}
+                            <i class="fas fa-file text-gray-600 text-xl mr-3"></i>
+                            {% endif %}
+                            <span class="text-sm text-gray-700 truncate">{{ file.original_name }}</span>
+                        </div>
+                        <div class="flex gap-2 ml-2">
+                            <a href="{{ url_for('static', filename='images/uploads/' + file.filename) }}"
+                                target="_blank" class="text-blue-600 hover:text-blue-800" title="Lihat">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('static', filename='images/uploads/' + file.filename) }}" download
+                                class="text-green-600 hover:text-green-800" title="Download">
+                                <i class="fas fa-download"></i>
+                            </a>
+                            <form method="POST"
+                                action="{{ url_for('admin.anbk_file_delete', anbk_id=anbk.id, filename=file.filename) }}"
+                                class="inline" onsubmit="return confirm('Hapus file ini?')">
+                                <button type="submit" class="text-red-600 hover:text-red-800" title="Hapus">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-white rounded-xl shadow-lg p-12 text-center">
+        <p class="text-gray-500">Belum ada laporan ANBK</p>
+    </div>
+    {% endfor %}
+</div>
+<div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4">
+        <h2 class="text-2xl font-bold mb-6">Tambah Laporan ANBK</h2>
+        <form method="POST" action="{{ url_for('admin.anbk_add') }}" enctype="multipart/form-data">
+            <div class="mb-4"><label class="block text-gray-700 font-semibold mb-2">Tahun</label><input type="text"
+                    name="year" required placeholder="2024/2025" class="w-full px-4 py-2 border rounded-lg"></div>
+            <div class="mb-4"><label class="block text-gray-700 font-semibold mb-2">Hasil</label><textarea
+                    name="results" rows="3" class="w-full px-4 py-2 border rounded-lg"></textarea></div>
+            <div class="mb-4"><label class="block text-gray-700 font-semibold mb-2">Catatan Persiapan</label><textarea
+                    name="preparation_notes" rows="3" class="w-full px-4 py-2 border rounded-lg"></textarea></div>
+            <div class="mb-4"><label class="block text-gray-700 font-semibold mb-2">Fasilitas yang
+                    Digunakan</label><textarea name="facilities_used" rows="3"
+                    class="w-full px-4 py-2 border rounded-lg"></textarea></div>
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">
+                    <i class="fas fa-file-upload mr-2"></i>Upload Dokumentasi (Multiple Files)
+                </label>
+                <input type="file" name="documentation_files" multiple class="w-full px-4 py-2 border rounded-lg"
+                    accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx">
+                <p class="text-sm text-gray-500 mt-1">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Anda dapat memilih multiple files (PDF, gambar, dokumen)
+                </p>
+            </div>
+            <div class="flex justify-end gap-4"><button type="button" onclick="hideAddModal()"
+                    class="bg-gray-300 px-6 py-2 rounded-lg">Batal</button><button type="submit"
+                    class="bg-purple-600 text-white px-6 py-2 rounded-lg">Simpan</button></div>
+        </form>
+    </div>
+</div>
+<script>function showAddModal() { document.getElementById('addModal').classList.remove('hidden'); } function hideAddModal() { document.getElementById('addModal').classList.add('hidden'); }</script>
+{% endblock %}

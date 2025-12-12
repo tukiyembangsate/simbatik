@@ -1,0 +1,112 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Kelola Dokumentasi{% endblock %}
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800"><i class="fas fa-folder-open mr-3"></i>Kelola Dokumentasi</h1>
+    <button onclick="showAddModal()"
+        class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-semibold"><i
+            class="fas fa-plus mr-2"></i>Upload Dokumentasi</button>
+</div>
+<div class="bg-white rounded-xl shadow-lg p-6">
+    <table class="w-full">
+        <thead>
+            <tr class="bg-gray-100">
+                <th class="px-4 py-3 text-left">Judul</th>
+                <th class="px-4 py-3 text-left">Kategori</th>
+                <th class="px-4 py-3 text-left">Tipe File</th>
+                <th class="px-4 py-3 text-left">Tahun</th>
+                <th class="px-4 py-3 text-left">Tanggal Upload</th>
+                <th class="px-4 py-3 text-left">Status</th>
+                <th class="px-4 py-3 text-left">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in documentation %}
+            <tr class="border-b">
+                <td class="px-4 py-3">{{ doc.title }}</td>
+                <td class="px-4 py-3">{{ doc.category }}</td>
+                <td class="px-4 py-3">
+                    {% if doc.file_type == 'pdf' %}
+                    <span class="text-red-600"><i class="fas fa-file-pdf mr-1"></i>PDF</span>
+                    {% elif doc.file_type == 'image' %}
+                    <span class="text-blue-600"><i class="fas fa-file-image mr-1"></i>Image</span>
+                    {% else %}
+                    <span class="text-gray-600"><i class="fas fa-file mr-1"></i>Document</span>
+                    {% endif %}
+                </td>
+                <td class="px-4 py-3">{{ doc.year or '-' }}</td>
+                <td class="px-4 py-3">{{ doc.upload_date.strftime('%d/%m/%Y') }}</td>
+                <td class="px-4 py-3">
+                    <button onclick="toggleStatus('{{ url_for('admin.documentation_toggle', id=doc.id) }}', this)"
+                        class="relative inline-flex items-center h-6 rounded-full w-11 transition-colors focus:outline-none {% if doc.is_published %}bg-green-500{% else %}bg-gray-200{% endif %}"
+                        title="Toggle Publish Status">
+                        <span
+                            class="inline-block w-4 h-4 transform bg-white rounded-full transition-transform {% if doc.is_published %}translate-x-6{% else %}translate-x-1{% endif %}"></span>
+                    </button>
+                </td>
+                <td class="px-4 py-3">
+                    <div class="flex gap-2">
+                        <a href="{{ url_for('admin.documentation_view', id=doc.id) }}" target="_blank"
+                            class="text-blue-600 hover:text-blue-800" title="Lihat">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{{ url_for('admin.documentation_download', id=doc.id) }}"
+                            class="text-green-600 hover:text-green-800" title="Download">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        <form method="POST" action="{{ url_for('admin.documentation_delete', id=doc.id) }}"
+                            class="inline" onsubmit="return confirm('Yakin?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <button type="submit" class="text-red-600 hover:text-red-800" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada dokumentasi</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4">
+        <h2 class="text-2xl font-bold mb-6">Upload Dokumentasi</h2>
+        <form method="POST" action="{{ url_for('admin.documentation_add') }}" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            <div class="mb-4">
+                {{ form.title.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.title(class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2
+                focus:ring-purple-600") }}
+            </div>
+            <div class="mb-4">
+                {{ form.description.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.description(class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2
+                focus:ring-purple-600", rows="3") }}
+            </div>
+            <div class="mb-4">
+                {{ form.category.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.category(class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2
+                focus:ring-purple-600") }}
+            </div>
+            <div class="mb-4">
+                {{ form.year.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.year(class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2
+                focus:ring-purple-600", type="number") }}
+            </div>
+            <div class="mb-4">
+                {{ form.file.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.file(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="flex justify-end gap-4">
+                <button type="button" onclick="hideAddModal()" class="bg-gray-300 px-6 py-2 rounded-lg">Batal</button>
+                {{ form.submit(class="bg-purple-600 text-white px-6 py-2 rounded-lg") }}
+            </div>
+        </form>
+    </div>
+</div>
+<script>function showAddModal() { document.getElementById('addModal').classList.remove('hidden'); } function hideAddModal() { document.getElementById('addModal').classList.add('hidden'); }</script>
+{% endblock %}

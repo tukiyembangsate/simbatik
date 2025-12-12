@@ -1,0 +1,151 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Kelola Siswa{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+    <h1 class="text-3xl font-bold text-gray-800"><i class="fas fa-users mr-3"></i>Kelola Siswa</h1>
+    <div class="flex flex-wrap gap-2">
+        <!-- Export -->
+        <form action="{{ url_for('admin.students_export') }}" method="POST" class="inline-flex">
+            <select name="format" onchange="if(this.value) this.form.submit(); this.value='';"
+                class="bg-green-50 text-green-700 border border-green-200 rounded-lg px-3 py-2 focus:outline-none hover:bg-green-100 cursor-pointer text-sm font-semibold transition h-full">
+                <option value="" disabled selected>📥 Export Data</option>
+                <option value="excel">Excel (.xlsx)</option>
+                <option value="csv">CSV (.csv)</option>
+                <option value="json">JSON</option>
+            </select>
+        </form>
+
+        <!-- Import -->
+        <button onclick="showImportModal()"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition text-sm flex items-center h-full">
+            <i class="fas fa-file-upload mr-2"></i>Import
+        </button>
+
+        <!-- Add -->
+        <button onclick="showAddModal()"
+            class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-semibold transition text-sm flex items-center h-full">
+            <i class="fas fa-plus mr-2"></i>Tambah
+        </button>
+    </div>
+</div>
+<div class="bg-white rounded-xl shadow-lg p-6">
+    <table class="w-full">
+        <thead>
+            <tr class="bg-gray-100">
+                <th class="px-4 py-3 text-left">Nama</th>
+                <th class="px-4 py-3 text-left">Kelas</th>
+                <th class="px-4 py-3 text-left">Tahun</th>
+                <th class="px-4 py-3 text-left">NISN</th>
+                <th class="px-4 py-3 text-left">Status</th>
+                <th class="px-4 py-3 text-left">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr class="border-b">
+                <td class="px-4 py-3">{{ student.name }}</td>
+                <td class="px-4 py-3">{{ student.class_name }}</td>
+                <td class="px-4 py-3">{{ student.year }}</td>
+                <td class="px-4 py-3">{{ student.nisn or '-' }}</td>
+                <td class="px-4 py-3"><span
+                        class="px-2 py-1 rounded text-xs {% if student.status|lower == 'active' %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-700{% endif %}">{{
+                        student.status }}</span></td>
+                <td class="px-4 py-3">
+                    <form method="POST" action="{{ url_for('admin.students_delete', id=student.id) }}" class="inline"
+                        onsubmit="return confirm('Yakin?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit" class="text-red-600 hover:text-red-800"><i
+                                class="fas fa-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada data siswa</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4">
+        <h2 class="text-2xl font-bold mb-6">Tambah Siswa</h2>
+        <form method="POST" action="{{ url_for('admin.students_add') }}">
+            {{ form.hidden_tag() }}
+            <div class="mb-4">
+                {{ form.name.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.name(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="mb-4">
+                {{ form.class_name.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.class_name(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="mb-4">
+                {{ form.year.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.year(class="w-full px-4 py-2 border rounded-lg", type="number") }}
+            </div>
+            <div class="mb-4">
+                {{ form.nisn.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.nisn(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="mb-4">
+                {{ form.status.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.status(class="w-full px-4 py-2 border rounded-lg") }}
+            </div>
+            <div class="flex justify-end gap-4">
+                <button type="button" onclick="hideAddModal()" class="bg-gray-300 px-6 py-2 rounded-lg">Batal</button>
+                {{ form.submit(class="bg-purple-600 text-white px-6 py-2 rounded-lg") }}
+            </div>
+        </form>
+    </div>
+</div>
+<div id="importModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 relative">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Import Data Siswa</h2>
+            <button onclick="hideImportModal()" class="text-gray-400 hover:text-gray-600">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('admin.students_import') }}" method="POST" enctype="multipart/form-data">
+            <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-2">Upload File</label>
+                <div
+                    class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:bg-gray-50 transition cursor-pointer relative">
+                    <input type="file" name="file" accept=".xlsx, .xls, .csv" required
+                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    <i class="fas fa-cloud-upload-alt text-3xl text-blue-500 mb-2"></i>
+                    <p class="text-sm text-gray-600">Klik atau geser file Excel/CSV ke sini</p>
+                    <p class="text-xs text-gray-400 mt-1">Format: Excel (.xlsx) atau CSV</p>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 p-4 rounded-lg mb-6 text-sm text-blue-800">
+                <p class="font-bold mb-1"><i class="fas fa-info-circle mr-1"></i> Format Kolom:</p>
+                <code class="bg-blue-100 px-1 py-0.5 rounded">name</code>,
+                <code class="bg-blue-100 px-1 py-0.5 rounded">class_name</code>,
+                <code class="bg-blue-100 px-1 py-0.5 rounded">year</code>,
+                <code class="bg-blue-100 px-1 py-0.5 rounded">nisn</code>,
+                <code class="bg-blue-100 px-1 py-0.5 rounded">status</code>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="hideImportModal()"
+                    class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg font-medium transition">Batal</button>
+                <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition shadow-lg">
+                    <i class="fas fa-search mr-2"></i>Preview & Validasi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
+    function hideAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+    function showImportModal() { document.getElementById('importModal').classList.remove('hidden'); }
+    function hideImportModal() { document.getElementById('importModal').classList.add('hidden'); }
+</script>
+{% endblock %}

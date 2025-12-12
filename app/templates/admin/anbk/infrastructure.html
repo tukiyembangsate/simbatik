@@ -1,0 +1,112 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}ANBK {{ anbk.year}} - Infrastruktur{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{{ url_for('anbk.dashboard') }}" class="text-purple-600 hover:text-purple-800">
+        <i class="fas fa-arrow-left mr-2"></i>Kembali ke Dashboard
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-lg p-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">
+        <i class="fas fa-server mr-3"></i>Infrastruktur ANBK {{ anbk.year }}
+    </h1>
+
+    <form method="POST">
+        <!-- Komputer Section -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2">Perangkat Komputer</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Jumlah Komputer Client</label>
+                    <input type="number" name="client_computers" value="{{ infra.client_computers or '' }}"
+                        class="w-full px-4 py-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Jumlah Komputer Cadangan</label>
+                    <input type="number" name="backup_computers" value="{{ infra.backup_computers or '' }}"
+                        class="w-full px-4 py-2 border rounded-lg">
+                </div>
+                <div class="md:col-span-3">
+                    <label class="block text-gray-700 font-semibold mb-2">Spesifikasi Perangkat</label>
+                    <textarea name="device_specs" rows="3"
+                        class="w-full px-4 py-2 border rounded-lg">{{ infra.device_specs or '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Network Section -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2">Jaringan & Konektivitas</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="flex items-center">
+                        <input type="checkbox" name="local_server" {% if infra.local_server %}checked{% endif %}
+                            class="mr-2">
+                        <span class="font-semibold">Server Lokal Tersedia</span>
+                    </label>
+                </div>
+                <div>
+                    <label class="flex items-center">
+                        <input type="checkbox" name="lan_network" {% if infra.lan_network %}checked{% endif %}
+                            class="mr-2">
+                        <span class="font-semibold">Jaringan LAN Tersedia</span>
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Kecepatan Internet</label>
+                    <input type="text" name="internet_speed" value="{{ infra.internet_speed or '' }}"
+                        placeholder="e.g., 100 Mbps" class="w-full px-4 py-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Provider ISP</label>
+                    <input type="text" name="isp_provider" value="{{ infra.isp_provider or '' }}"
+                        class="w-full px-4 py-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Bandwidth Khusus ANBK</label>
+                    <input type="text" name="anbk_bandwidth" value="{{ infra.anbk_bandwidth or '' }}"
+                        class="w-full px-4 py-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Perangkat Internet Cadangan</label>
+                    <input type="text" name="backup_internet" value="{{ infra.backup_internet or '' }}"
+                        placeholder="e.g., Modem 4G" class="w-full px-4 py-2 border rounded-lg">
+                </div>
+            </div>
+        </div>
+
+        <!-- Power Section -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2">Stabilitas Listrik</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="flex items-center">
+                        <input type="checkbox" name="ups_available" {% if infra.ups_available %}checked{% endif %}
+                            class="mr-2">
+                        <span class="font-semibold">UPS Tersedia</span>
+                    </label>
+                </div>
+                <div>
+                    <label class="flex items-center">
+                        <input type="checkbox" name="genset_available" {% if infra.genset_available %}checked{% endif %}
+                            class="mr-2">
+                        <span class="font-semibold">Genset Tersedia</span>
+                    </label>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-gray-700 font-semibold mb-2">Catatan Stabilitas Listrik</label>
+                    <textarea name="power_stability_notes" rows="3"
+                        class="w-full px-4 py-2 border rounded-lg">{{ infra.power_stability_notes or '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-4">
+            <a href="{{ url_for('anbk.dashboard') }}" class="bg-gray-300 px-6 py-2 rounded-lg">Batal</a>
+            <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-lg">Simpan</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

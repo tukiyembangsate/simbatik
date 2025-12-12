@@ -1,0 +1,239 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Dashboard Admin{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">
+        <i class="fas fa-tachometer-alt mr-3"></i>
+        Dashboard Admin
+    </h1>
+    <p class="text-gray-600 mt-2">Selamat datang, {{ current_user.username }}!</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl p-6 text-white shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-purple-100 mb-1">Fasilitas</p>
+                <p class="text-4xl font-bold">{{ facilities_count }}</p>
+            </div>
+            <div class="text-5xl opacity-50">
+                <i class="fas fa-building"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl p-6 text-white shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-blue-100 mb-1">Siswa</p>
+                <p class="text-4xl font-bold">{{ students_count }}</p>
+            </div>
+            <div class="text-5xl opacity-50">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-gradient-to-br from-green-500 to-green-700 rounded-xl p-6 text-white shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-green-100 mb-1">Pengajar</p>
+                <p class="text-4xl font-bold">{{ teachers_count }}</p>
+            </div>
+            <div class="text-5xl opacity-50">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-gradient-to-br from-pink-500 to-pink-700 rounded-xl p-6 text-white shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-pink-100 mb-1">Dokumentasi</p>
+                <p class="text-4xl font-bold">{{ docs_count }}</p>
+            </div>
+            <div class="text-5xl opacity-50">
+                <i class="fas fa-folder-open"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+    <h2 class="text-2xl font-bold mb-4">
+        <i class="fas fa-bolt mr-2 text-yellow-500"></i>
+        Aksi Cepat
+    </h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <a href="{{ url_for('admin.program_manage') }}"
+            class="bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-lg p-4 text-center transition">
+            <i class="fas fa-book text-3xl mb-2"></i>
+            <p class="font-semibold">Kelola Program</p>
+        </a>
+        <a href="{{ url_for('admin.facilities_manage') }}"
+            class="bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg p-4 text-center transition">
+            <i class="fas fa-building text-3xl mb-2"></i>
+            <p class="font-semibold">Kelola Fasilitas</p>
+        </a>
+        <a href="{{ url_for('admin.students_manage') }}"
+            class="bg-green-100 hover:bg-green-200 text-green-700 rounded-lg p-4 text-center transition">
+            <i class="fas fa-users text-3xl mb-2"></i>
+            <p class="font-semibold">Kelola Siswa</p>
+        </a>
+        <a href="{{ url_for('admin.documentation_manage') }}"
+            class="bg-pink-100 hover:bg-pink-200 text-pink-700 rounded-lg p-4 text-center transition">
+            <i class="fas fa-folder-open text-3xl mb-2"></i>
+            <p class="font-semibold">Upload Dokumentasi</p>
+        </a>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">Status Siswa</h2>
+        <div class="relative h-64">
+            <canvas id="studentChart"></canvas>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">Kategori Fasilitas</h2>
+        <div class="relative h-64">
+            <canvas id="facilityChart"></canvas>
+        </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold mb-4 text-gray-800">Kompetensi Pengajar</h2>
+        <div class="relative h-64">
+            <canvas id="teacherChart"></canvas>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        console.log("Fetching chart data...");
+        fetch("{{ url_for('admin.chart_data') }}")
+            .then(response => response.json())
+            .then(data => {
+                // Student Chart (Doughnut)
+                new Chart(document.getElementById('studentChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.students.labels,
+                        datasets: [{
+                            data: data.students.data,
+                            backgroundColor: data.students.colors,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+
+                // Facility Chart (Pie)
+                new Chart(document.getElementById('facilityChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: data.facilities.labels,
+                        datasets: [{
+                            data: data.facilities.data,
+                            backgroundColor: data.facilities.colors,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+
+                // Teacher Chart (Bar)
+                new Chart(document.getElementById('teacherChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.teachers.labels,
+                        datasets: [{
+                            label: 'Jumlah Pengajar',
+                            data: data.teachers.data,
+                            backgroundColor: '#8B5CF6',
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            })
+            .catch(error => console.error('Error loading charts:', error));
+    });
+</script>
+{% endblock %}
+
+<!-- Recent Activity -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold mb-4">
+            <i class="fas fa-users mr-2 text-blue-500"></i>
+            Siswa Terbaru
+        </h2>
+        {% if recent_students %}
+        <div class="space-y-3">
+            {% for student in recent_students %}
+            <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+                <div>
+                    <p class="font-semibold">{{ student.name }}</p>
+                    <p class="text-sm text-gray-600">{{ student.class_name }} - {{ student.year }}</p>
+                </div>
+                <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">{{ student.status }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500">Belum ada data siswa.</p>
+        {% endif %}
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold mb-4">
+            <i class="fas fa-folder-open mr-2 text-pink-500"></i>
+            Dokumentasi Terbaru
+        </h2>
+        {% if recent_docs %}
+        <div class="space-y-3">
+            {% for doc in recent_docs %}
+            <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+                <div>
+                    <p class="font-semibold">{{ doc.title }}</p>
+                    <p class="text-sm text-gray-600">{{ doc.category }}</p>
+                </div>
+                <span class="text-xs text-gray-500">{{ doc.upload_date.strftime('%d/%m/%Y') }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500">Belum ada dokumentasi.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

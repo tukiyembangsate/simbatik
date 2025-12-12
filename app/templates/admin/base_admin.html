@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard{% endblock %}</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="bg-gray-100">
+    {% include 'components/sidebar.html' %}
+
+    <div class="ml-64 p-8">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div
+            class="alert alert-{{ category }} bg-white rounded-lg shadow-lg p-4 mb-4 border-l-4 
+                        {% if category == 'success' %}border-green-500{% elif category == 'danger' %}border-red-500{% elif category == 'warning' %}border-yellow-500{% else %}border-blue-500{% endif %}">
+            <div class="flex items-center">
+                <i
+                    class="fas fa-{% if category == 'success' %}check-circle text-green-500{% elif category == 'danger' %}exclamation-circle text-red-500{% elif category == 'warning' %}exclamation-triangle text-yellow-500{% else %}info-circle text-blue-500{% endif %} mr-3"></i>
+                <span class="text-gray-800">{{ message }}</span>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    {% block extra_js %}{% endblock %}
+    <script>
+        function toggleStatus(url, button) {
+            // Disable button during request
+            button.disabled = true;
+            button.style.opacity = '0.5';
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    button.disabled = false;
+                    button.style.opacity = '1';
+
+                    if (data.status === 'success') {
+                        const span = button.querySelector('span');
+                        if (data.new_state) {
+                            button.classList.remove('bg-gray-200');
+                            button.classList.add('bg-green-500');
+                            span.classList.remove('translate-x-1');
+                            span.classList.add('translate-x-6');
+                        } else {
+                            button.classList.remove('bg-green-500');
+                            button.classList.add('bg-gray-200');
+                            span.classList.remove('translate-x-6');
+                            span.classList.add('translate-x-1');
+                        }
+                    } else {
+                        alert('Gagal mengubah status: ' + (data.message || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    button.disabled = false;
+                    button.style.opacity = '1';
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan jaringan.');
+                });
+        }
+    </script>
+</body>
+
+</html>

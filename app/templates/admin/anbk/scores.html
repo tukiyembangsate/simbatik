@@ -1,0 +1,127 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}ANBK {{ anbk.year }} - Nilai & Analisis{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <a href="{{ url_for('anbk.dashboard') }}" class="text-purple-600 hover:text-purple-800 font-medium">
+        <i class="fas fa-arrow-left mr-2"></i>Kembali ke Dashboard
+    </a>
+    <button onclick="showAddModal()"
+        class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-3 rounded-lg font-semibold shadow-md transition duration-200">
+        <i class="fas fa-plus mr-2"></i>Tambah Nilai
+    </button>
+</div>
+
+<!-- Statistics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Literasi</h3>
+        <div class="text-3xl font-bold text-blue-600 mb-2">{{ stats.literasi.average }}</div>
+        <div class="text-sm text-gray-600">Rata-rata dari {{ stats.literasi.count }} peserta</div>
+        <div class="text-xs text-gray-500 mt-2">Min: {{ stats.literasi.min }} | Max: {{ stats.literasi.max }}</div>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Numerasi</h3>
+        <div class="text-3xl font-bold text-green-600 mb-2">{{ stats.numerasi.average }}</div>
+        <div class="text-sm text-gray-600">Rata-rata dari {{ stats.numerasi.count }} peserta</div>
+        <div class="text-xs text-gray-500 mt-2">Min: {{ stats.numerasi.min }} | Max: {{ stats.numerasi.max }}</div>
+    </div>
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Survei Karakter</h3>
+        <div class="text-3xl font-bold text-purple-600 mb-2">{{ stats.survei.average }}</div>
+        <div class="text-sm text-gray-600">Rata-rata dari {{ stats.survei.count }} peserta</div>
+        <div class="text-xs text-gray-500 mt-2">Min: {{ stats.survei.min }} | Max: {{ stats.survei.max }}</div>
+    </div>
+</div>
+
+<!-- Scores Table -->
+<div class="bg-white rounded-xl shadow-lg overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Peserta</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Mata Uji</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nilai</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Kategori</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Aksi</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for score in anbk.scores %}
+            <tr>
+                <td class="px-6 py-4">{{ score.participant.name }}</td>
+                <td class="px-6 py-4">{{ score.subject|title }}</td>
+                <td class="px-6 py-4 font-bold">{{ score.score }}</td>
+                <td class="px-6 py-4">
+                    <span class="px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        {{ score.category or '-' }}
+                    </span>
+                </td>
+                <td class="px-6 py-4">
+                    <form method="POST" action="{{ url_for('anbk.scores_delete', id=anbk.id, score_id=score.id) }}"
+                        class="inline" onsubmit="return confirm('Hapus nilai ini?')">
+                        <button type="submit" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="px-6 py-12 text-center text-gray-500">Belum ada nilai</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-lg w-full mx-4">
+        <h2 class="text-2xl font-bold mb-6">Tambah Nilai</h2>
+        <form method="POST" action="{{ url_for('anbk.scores_add', id=anbk.id) }}">
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Peserta *</label>
+                <select name="participant_id" required class="w-full px-4 py-2 border rounded-lg">
+                    <option value="">Pilih Peserta</option>
+                    {% for participant in anbk.participants %}
+                    <option value="{{ participant.id }}">{{ participant.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Mata Uji *</label>
+                <select name="subject" required class="w-full px-4 py-2 border rounded-lg">
+                    <option value="">Pilih Mata Uji</option>
+                    <option value="literasi">Literasi</option>
+                    <option value="numerasi">Numerasi</option>
+                    <option value="survei">Survei Karakter</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Nilai *</label>
+                <input type="number" step="0.01" name="score" required class="w-full px-4 py-2 border rounded-lg">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Kategori</label>
+                <select name="category" class="w-full px-4 py-2 border rounded-lg">
+                    <option value="">Pilih Kategori</option>
+                    <option value="Kurang">Kurang</option>
+                    <option value="Cukup">Cukup</option>
+                    <option value="Baik">Baik</option>
+                    <option value="Sangat Baik">Sangat Baik</option>
+                </select>
+            </div>
+            <div class="flex justify-end gap-4">
+                <button type="button" onclick="hideAddModal()" class="bg-gray-300 px-6 py-2 rounded-lg">Batal</button>
+                <button type="submit" class="bg-teal-600 text-white px-6 py-2 rounded-lg">Tambah</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
+    function hideAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+</script>
+{% endblock %}

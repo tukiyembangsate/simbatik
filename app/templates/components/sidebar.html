@@ -1,0 +1,73 @@
+<aside class="bg-gray-900 text-white w-64 min-h-screen fixed left-0 top-0 overflow-y-auto">
+    <div class="p-6">
+        <h2 class="text-2xl font-bold mb-8">
+            <i class="fas fa-user-shield mr-2"></i>
+            Admin Panel
+        </h2>
+
+        <nav class="space-y-2">
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition {% if request.endpoint == 'admin.dashboard' %}bg-purple-600{% endif %}">
+                <i class="fas fa-tachometer-alt mr-3"></i>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('admin.program_manage') }}"
+                class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition {% if request.endpoint == 'admin.program_manage' %}bg-purple-600{% endif %}">
+                <i class="fas fa-book mr-3"></i>
+                Program
+            </a>
+
+            <a href="{{ url_for('admin.facilities_manage') }}"
+                class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition {% if request.endpoint == 'admin.facilities_manage' %}bg-purple-600{% endif %}">
+                <i class="fas fa-building mr-3"></i>
+                Fasilitas
+            </a>
+
+            <a href="{{ url_for('organization.manage') }}"
+                class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition {% if request.endpoint and 'organization' in request.endpoint %}bg-purple-600{% endif %}">
+                <i class="fas fa-sitemap mr-3"></i>
+                Struktur Organisasi
+            </a>
+
+            <a href="{{ url_for('admin.students_manage') }}"
+                class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition {% if request.endpoint == 'admin.students_manage' %}bg-purple-600{% endif %}">
+                <i class="fas fa-users mr-3"></i>
+                Siswa
+            </a>
+
+            <a href="{{ url_for('admin.teachers_manage') }}"
+                class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition {% if request.endpoint == 'admin.teachers_manage' %}bg-purple-600{% endif %}">
+                <i class="fas fa-chalkboard-teacher mr-3"></i>
+                Pengajar
+            </a>
+
+            <a href="{{ url_for('admin.documentation_manage') }}"
+                class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition {% if request.endpoint == 'admin.documentation_manage' %}bg-purple-600{% endif %}">
+                <i class="fas fa-folder-open mr-3"></i>
+                Dokumentasi
+            </a>
+
+            <a href="{{ url_for('anbk.dashboard') }}"
+                class="flex items-center px-6 py-3 text-gray-600 hover:bg-purple-50 hover:text-purple-600 transition-colors duration-200
+                   {% if request.endpoint and 'anbk' in request.endpoint %}bg-purple-50 text-purple-600 border-r-4 border-purple-600{% endif %}">
+                <i class="fas fa-chart-line w-5"></i>
+                <span class="mx-3 font-medium">ANBK</span>
+            </a>
+
+            <hr class="my-4 border-gray-700">
+
+            <a href="{{ url_for('main.index') }}"
+                class="flex items-center px-4 py-3 rounded-lg hover:bg-gray-800 transition">
+                <i class="fas fa-home mr-3"></i>
+                Ke Beranda
+            </a>
+
+            <a href="{{ url_for('auth.logout') }}"
+                class="flex items-center px-4 py-3 rounded-lg hover:bg-red-600 transition">
+                <i class="fas fa-sign-out-alt mr-3"></i>
+                Logout
+            </a>
+        </nav>
+    </div>
+</aside>

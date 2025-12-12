@@ -1,0 +1,147 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Preview Import Data{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 tracking-tight mb-2">
+        <i class="fas fa-file-import mr-3"></i>
+        Preview Import Data: {{ title }}
+    </h1>
+    <a href="javascript:history.back()" class="text-gray-500 hover:text-gray-700">
+        <i class="fas fa-arrow-left mr-1"></i> Kembali
+    </a>
+</div>
+
+<!-- Status Alert -->
+{% if status == 'validation_error' %}
+<div class="bg-red-50 border-l-4 border-red-500 p-4 mb-6 rounded-r-lg shadow-sm">
+    <div class="flex items-start">
+        <div class="flex-shrink-0">
+            <i class="fas fa-exclamation-triangle text-red-500 mt-1"></i>
+        </div>
+        <div class="ml-3">
+            <h3 class="text-lg font-medium text-red-800">Review Diperlukan: Struktur Kolom Tidak Sesuai</h3>
+            <p class="text-sm text-red-700 mt-1">{{ message }}</p>
+        </div>
+    </div>
+</div>
+{% elif status == 'success' %}
+<div class="bg-green-50 border-l-4 border-green-500 p-4 mb-6 rounded-r-lg shadow-sm">
+    <div class="flex items-start">
+        <div class="flex-shrink-0">
+            <i class="fas fa-check-circle text-green-500 mt-1"></i>
+        </div>
+        <div class="ml-3">
+            <h3 class="text-lg font-medium text-green-800">File Valid</h3>
+            <p class="text-sm text-green-700 mt-1">Struktur file sesuai. Silakan review data sampel di bawah ini sebelum
+                konfirmasi.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Column Comparison -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white rounded-xl shadow p-6 border-t-4 border-blue-500">
+        <h3 class="font-bold text-gray-700 mb-4 border-b pb-2">Kolom yang Diharapkan (Sistem)</h3>
+        <div class="flex flex-wrap gap-2">
+            {% for col in expected_columns %}
+            <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-mono border border-blue-200">
+                {{ col }}
+            </span>
+            {% endfor %}
+        </div>
+    </div>
+    <div
+        class="bg-white rounded-xl shadow p-6 border-t-4 {% if result.missing %}border-red-500{% else %}border-green-500{% endif %}">
+        <h3 class="font-bold text-gray-700 mb-4 border-b pb-2">Kolom Ditemukan (File)</h3>
+        <div class="flex flex-wrap gap-2">
+            {% for col in result.columns %}
+            {% if col in expected_columns %}
+            <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-mono border border-green-200">
+                <i class="fas fa-check mr-1 text-xs"></i>{{ col }}
+            </span>
+            {% else %}
+            <span
+                class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-mono border border-yellow-200"
+                title="Kolom Tambahan">
+                <i class="fas fa-question mr-1 text-xs"></i>{{ col }}
+            </span>
+            {% endif %}
+            {% endfor %}
+
+            {% for missing in result.missing %}
+            <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-mono border border-red-200"
+                title="Kolom Hilang">
+                <i class="fas fa-times mr-1 text-xs"></i>{{ missing }} (Missing)
+            </span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Data Preview Table -->
+<div class="bg-white rounded-xl shadow mb-8 overflow-hidden">
+    <div class="px-6 py-4 border-b flex justify-between items-center bg-gray-50">
+        <h3 class="font-bold text-gray-700">Preview Data (5 Baris Pertama)</h3>
+        <span class="text-sm text-gray-500">Total Baris: {{ result.total_rows }}</span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+            <thead class="bg-gray-100 text-gray-700 uppercase">
+                <tr>
+                    {% for col in result.columns %}
+                    <th class="px-6 py-3 whitespace-nowrap">{{ col }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for row in result.preview_data %}
+                <tr class="hover:bg-gray-50">
+                    {% for col in result.columns %}
+                    <td class="px-6 py-3 whitespace-nowrap text-gray-600">{{ row[col] }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="flex justify-between items-center bg-gray-50 p-6 rounded-xl border border-gray-200">
+    <div class="text-gray-600 text-sm">
+        <i class="fas fa-info-circle mr-2"></i>
+        Pastikan data di atas sudah benar. Tindakan ini akan menambahkan data ke database.
+    </div>
+    <div class="flex gap-4">
+        <a href="javascript:history.back()"
+            class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 font-medium transition">
+            Batal
+        </a>
+
+        {% if status != 'validation_error' or result.missing|length == 0 %}
+        <!-- Allow confirm only if no critical errors? Or allow force? Strict: No missing cols. -->
+        {% if result.missing %}
+        <button disabled class="px-6 py-2 bg-gray-300 text-white rounded-lg font-medium cursor-not-allowed"
+            title="Perbaiki kolom yang hilang sebelum import">
+            Import Data
+        </button>
+        {% else %}
+        <form action="{{ target_url }}" method="POST">
+            <input type="hidden" name="data" value='{{ result.full_data | tojson }}'>
+            <button type="submit"
+                class="px-6 py-2 bg-purple-600 text-white rounded-lg font-medium hover:bg-purple-700 shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5">
+                <i class="fas fa-file-import mr-2"></i> Import {{ result.total_rows }} Baris
+            </button>
+        </form>
+        {% endif %}
+        {% else %}
+        <button disabled class="px-6 py-2 bg-gray-300 text-white rounded-lg font-medium cursor-not-allowed">
+            Perbaiki Error
+        </button>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

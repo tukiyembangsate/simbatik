@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Beranda - Portal Sekolah{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="min-h-screen flex items-center justify-center pt-16 px-4">
+    <div class="container mx-auto">
+        <div class="text-center text-white" data-aos="fade-up">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                {% if program %}{{ program.name }}{% else %}SIMBATIK{% endif %}
+            </h1>
+            <p class="text-xl md:text-2xl mb-8 text-gray-200">
+                {% if program and program.tagline %}
+                {{ program.tagline }}
+                {% else %}
+                Sistem Informasi Manajemen Batik Asmen
+                {% endif %}
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="{{ url_for('main.program') }}"
+                    class="btn-primary text-white px-8 py-4 rounded-full font-semibold text-lg inline-block">
+                    <i class="fas fa-book mr-2"></i>
+                    Pelajari Program
+                </a>
+                <a href="{{ url_for('main.visitor_dashboard') }}"
+                    class="bg-white text-purple-600 px-8 py-4 rounded-full font-semibold text-lg inline-block hover:bg-gray-100 transition">
+                    <i class="fas fa-chart-bar mr-2"></i>
+                    Lihat Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16" data-aos="fade-up" data-aos-delay="200">
+            <div class="glass rounded-2xl p-6 text-white text-center card-hover">
+                <div class="text-5xl font-bold mb-2">{{ facilities_count }}</div>
+                <div class="text-gray-200">
+                    <i class="fas fa-building mr-2"></i>
+                    Fasilitas
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-6 text-white text-center card-hover">
+                <div class="text-5xl font-bold mb-2">{{ students_count }}</div>
+                <div class="text-gray-200">
+                    <i class="fas fa-users mr-2"></i>
+                    Siswa Aktif
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl p-6 text-white text-center card-hover">
+                <div class="text-5xl font-bold mb-2">{{ teachers_count }}</div>
+                <div class="text-gray-200">
+                    <i class="fas fa-chalkboard-teacher mr-2"></i>
+                    Pengajar
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-20 px-4">
+    <div class="container mx-auto">
+        <h2 class="text-4xl font-bold text-center text-white mb-12" data-aos="fade-up">
+            Fitur Unggulan
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white rounded-2xl p-8 card-hover" data-aos="fade-up" data-aos-delay="100">
+                <div class="text-5xl mb-4 text-purple-600">
+                    <i class="fas fa-laptop-code"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Laboratorium Modern</h3>
+                <p class="text-gray-600">
+                    Fasilitas laboratorium komputer dengan perangkat terkini untuk mendukung pembelajaran digital.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-8 card-hover" data-aos="fade-up" data-aos-delay="200">
+                <div class="text-5xl mb-4 text-purple-600">
+                    <i class="fas fa-users-cog"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Pengajar Berkompeten</h3>
+                <p class="text-gray-600">
+                    Tim pengajar profesional dengan keahlian di bidang teknologi dan pendidikan.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-8 card-hover" data-aos="fade-up" data-aos-delay="300">
+                <div class="text-5xl mb-4 text-purple-600">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Perkembangan Terukur</h3>
+                <p class="text-gray-600">
+                    Sistem monitoring dan evaluasi untuk memastikan perkembangan siswa yang optimal.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-20 px-4">
+    <div class="container mx-auto">
+        <div class="glass rounded-3xl p-12 text-center text-white" data-aos="zoom-in">
+            <h2 class="text-4xl font-bold mb-6">Siap Bergabung?</h2>
+            <p class="text-xl mb-8 text-gray-200">
+                Pelajari lebih lanjut tentang program kami dan bergabunglah dengan komunitas pembelajar yang inovatif.
+            </p>
+            <a href="{{ url_for('main.program') }}"
+                class="bg-white text-purple-600 px-8 py-4 rounded-full font-semibold text-lg inline-block hover:bg-gray-100 transition">
+                Selengkapnya
+                <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

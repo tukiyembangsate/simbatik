@@ -1,0 +1,182 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Kelola Struktur Organisasi{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800">
+        <i class="fas fa-sitemap mr-3"></i>
+        Struktur Organisasi
+    </h1>
+    <button onclick="showAddModal()"
+        class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-semibold transition">
+        <i class="fas fa-plus mr-2"></i>
+        Tambah Anggota
+    </button>
+</div>
+
+<div class="bg-white rounded-xl shadow-lg p-6">
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead>
+                <tr class="bg-gray-100">
+                    <th class="px-4 py-3 text-left">Foto</th>
+                    <th class="px-4 py-3 text-left">Nama</th>
+                    <th class="px-4 py-3 text-left">Jabatan</th>
+                    <th class="px-4 py-3 text-left">Atasan (Parent)</th>
+                    <th class="px-4 py-3 text-left">Level</th>
+                    <th class="px-4 py-3 text-left">Status</th>
+                    <th class="px-4 py-3 text-left">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                    <td class="px-4 py-3">
+                        {% if member.photo_url %}
+                        <img src="{{ url_for('static', filename='images/uploads/' + member.photo_url) }}"
+                            class="w-10 h-10 rounded-full object-cover border">
+                        {% else %}
+                        <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-400">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 font-semibold text-gray-700">{{ member.name }}</td>
+                    <td class="px-4 py-3 text-gray-600">{{ member.position }}</td>
+                    <td class="px-4 py-3 text-gray-500">
+                        {% if member.parent %}
+                        {{ member.parent.name }} - {{ member.parent.position }}
+                        {% else %}
+                        <span class="text-purple-600 font-bold">Root (Kepala)</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded">{{ member.level }}</span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <button onclick="toggleStatus('{{ url_for('organization.toggle', id=member.id) }}', this)"
+                            class="relative inline-flex items-center h-6 rounded-full w-11 transition-colors focus:outline-none {% if member.is_published %}bg-green-500{% else %}bg-gray-200{% endif %}"
+                            title="Toggle Publish Status">
+                            <span
+                                class="inline-block w-4 h-4 transform bg-white rounded-full transition-transform {% if member.is_published %}translate-x-6{% else %}translate-x-1{% endif %}"></span>
+                        </button>
+                    </td>
+                    <td class="px-4 py-3">
+                        <button
+                            onclick="editMember('{{ member.id }}', '{{ member.name }}', '{{ member.position }}', '{{ member.parent_id or 0 }}', '{{ member.level }}', '{{ member.order }}')"
+                            class="text-blue-600 hover:text-blue-800 mr-3" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <form method="POST" action="{{ url_for('organization.delete', id=member.id) }}" class="inline"
+                            onsubmit="return confirm('Hapus anggota ini? Peringatan: Semua bawahan juga akan terhapus!')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <button type="submit" class="text-red-600 hover:text-red-800" title="Hapus">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">Belum ada anggota organisasi</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add/Edit Modal (Shared) -->
+<div id="modalForm" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4 relative">
+        <button onclick="hideModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <h2 id="modalTitle" class="text-2xl font-bold mb-6">Tambah Anggota</h2>
+
+        <form id="orgForm" method="POST" action="{{ url_for('organization.add') }}" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    {{ form.name.label(class="block text-gray-700 font-semibold mb-2") }}
+                    {{ form.name(id="inputName", class="w-full px-4 py-2 border rounded-lg focus:outline-none
+                    focus:ring-2 focus:ring-purple-600") }}
+                </div>
+                <div>
+                    {{ form.position.label(class="block text-gray-700 font-semibold mb-2") }}
+                    {{ form.position(id="inputPosition", class="w-full px-4 py-2 border rounded-lg focus:outline-none
+                    focus:ring-2 focus:ring-purple-600") }}
+                </div>
+            </div>
+
+            <div class="mb-4">
+                {{ form.parent_id.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.parent_id(id="inputParent", class="w-full px-4 py-2 border rounded-lg focus:outline-none
+                focus:ring-2 focus:ring-purple-600") }}
+                <p class="text-xs text-gray-500 mt-1">Kosongkan jika ini adalah posisi tertinggi (Kepala Sekolah).</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    {{ form.level.label(class="block text-gray-700 font-semibold mb-2") }}
+                    {{ form.level(id="inputLevel", class="w-full px-4 py-2 border rounded-lg focus:outline-none
+                    focus:ring-2 focus:ring-purple-600", type="number") }}
+                    <p class="text-xs text-gray-500 mt-1">1=Root, 2=Wakil, dst.</p>
+                </div>
+                <div>
+                    {{ form.order.label(class="block text-gray-700 font-semibold mb-2") }}
+                    {{ form.order(id="inputOrder", class="w-full px-4 py-2 border rounded-lg focus:outline-none
+                    focus:ring-2 focus:ring-purple-600", type="number") }}
+                </div>
+            </div>
+
+            <div class="mb-6">
+                {{ form.photo.label(class="block text-gray-700 font-semibold mb-2") }}
+                {{ form.photo(class="w-full px-4 py-2 border rounded-lg") }}
+                <p id="editPhotoHint" class="text-xs text-gray-500 mt-1 hidden">Biarkan kosong jika tidak ingin mengubah
+                    foto.</p>
+            </div>
+
+            <div class="flex justify-end gap-4">
+                <button type="button" onclick="hideModal()"
+                    class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-2 rounded-lg">Batal</button>
+                {{ form.submit(class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg") }}
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const modal = document.getElementById('modalForm');
+    const form = document.getElementById('orgForm');
+    const modalTitle = document.getElementById('modalTitle');
+
+    function showAddModal() {
+        modal.classList.remove('hidden');
+        modalTitle.innerText = "Tambah Anggota";
+        form.action = "{{ url_for('organization.add') }}";
+        form.reset();
+        document.getElementById('editPhotoHint').classList.add('hidden');
+    }
+
+    function editMember(id, name, position, parentId, level, order) {
+        modal.classList.remove('hidden');
+        modalTitle.innerText = "Edit Anggota";
+        form.action = "/admin/organization/edit/" + id;
+
+        document.getElementById('inputName').value = name;
+        document.getElementById('inputPosition').value = position;
+        document.getElementById('inputParent').value = parentId;
+        document.getElementById('inputLevel').value = level;
+        document.getElementById('inputOrder').value = order;
+
+        document.getElementById('editPhotoHint').classList.remove('hidden');
+    }
+
+    function hideModal() {
+        modal.classList.add('hidden');
+    }
+</script>
+{% endblock %}

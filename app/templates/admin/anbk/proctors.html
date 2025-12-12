@@ -1,0 +1,118 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}ANBK {{ anbk.year }} - Proktor & Teknisi{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{{ url_for('anbk.dashboard') }}" class="text-purple-600 hover:text-purple-800">
+        <i class="fas fa-arrow-left mr-2"></i>Kembali ke Dashboard
+    </a>
+</div>
+
+<div class="mb-8 flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-gray-800">
+        <i class="fas fa-user-tie mr-3"></i>Proktor & Teknisi ANBK {{ anbk.year }}
+    </h1>
+    <button onclick="showAddModal()"
+        class="bg-pink-600 hover:bg-pink-700 text-white px-6 py-3 rounded-lg font-semibold">
+        <i class="fas fa-plus mr-2"></i>Tambah
+    </button>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for proctor in anbk.proctors %}
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        {% if proctor.photo_url %}
+        <img src="{{ url_for('static', filename='images/uploads/' + proctor.photo_url) }}" alt="{{ proctor.name }}"
+            class="w-full h-48 object-cover">
+        {% else %}
+        <div class="w-full h-48 bg-gradient-to-br from-pink-400 to-purple-400 flex items-center justify-center">
+            <i class="fas fa-user-tie text-white text-6xl"></i>
+        </div>
+        {% endif %}
+
+        <div class="p-6">
+            <h3 class="text-xl font-bold mb-2">{{ proctor.name }}</h3>
+            <span
+                class="inline-block px-3 py-1 rounded-full text-sm font-semibold mb-3
+                {% if proctor.role == 'proctor' %}bg-blue-100 text-blue-700{% else %}bg-green-100 text-green-700{% endif %}">
+                {{ proctor.role|title }}
+            </span>
+
+            <div class="space-y-2 text-sm text-gray-600 mb-4">
+                {% if proctor.contact %}<div><i class="fas fa-phone w-5"></i> {{ proctor.contact }}</div>{% endif %}
+                {% if proctor.emergency_contact %}<div><i class="fas fa-exclamation-triangle w-5"></i> {{
+                    proctor.emergency_contact }}</div>{% endif %}
+                {% if proctor.duty_schedule %}<div><i class="fas fa-calendar w-5"></i> {{ proctor.duty_schedule }}</div>
+                {% endif %}
+                {% if proctor.responsibilities %}
+                <div class="text-xs bg-gray-50 p-2 rounded mt-2">{{ proctor.responsibilities }}</div>
+                {% endif %}
+            </div>
+
+            <form method="POST" action="{{ url_for('anbk.proctors_delete', id=anbk.id, proctor_id=proctor.id) }}"
+                onsubmit="return confirm('Hapus?')">
+                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
+                    <i class="fas fa-trash mr-2"></i>Hapus
+                </button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-span-full bg-white rounded-xl shadow-lg p-12 text-center">
+        <i class="fas fa-user-tie text-6xl text-gray-300 mb-4"></i>
+        <p class="text-gray-600">Belum ada proktor/teknisi</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Modal -->
+<div id="addModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-lg w-full mx-4">
+        <h2 class="text-2xl font-bold mb-6">Tambah Proktor/Teknisi</h2>
+        <form method="POST" action="{{ url_for('anbk.proctors_add', id=anbk.id) }}" enctype="multipart/form-data">
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Nama *</label>
+                <input type="text" name="name" required class="w-full px-4 py-2 border rounded-lg">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Role *</label>
+                <select name="role" required class="w-full px-4 py-2 border rounded-lg">
+                    <option value="proctor">Proktor</option>
+                    <option value="technician">Teknisi</option>
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Kontak</label>
+                    <input type="text" name="contact" class="w-full px-4 py-2 border rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Kontak Darurat</label>
+                    <input type="text" name="emergency_contact" class="w-full px-4 py-2 border rounded-lg">
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Jadwal Bertugas</label>
+                <input type="text" name="duty_schedule" class="w-full px-4 py-2 border rounded-lg">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Tanggung Jawab</label>
+                <textarea name="responsibilities" rows="3" class="w-full px-4 py-2 border rounded-lg"></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 font-semibold mb-2">Foto</label>
+                <input type="file" name="photo" accept="image/*" class="w-full px-4 py-2 border rounded-lg">
+            </div>
+            <div class="flex justify-end gap-4">
+                <button type="button" onclick="hideAddModal()" class="bg-gray-300 px-6 py-2 rounded-lg">Batal</button>
+                <button type="submit" class="bg-pink-600 text-white px-6 py-2 rounded-lg">Tambah</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
+    function hideAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+</script>
+{% endblock %}
